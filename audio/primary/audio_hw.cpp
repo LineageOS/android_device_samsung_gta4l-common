@@ -30,6 +30,7 @@ std::mutex gHookLock;
 
 hw_module_t* gStockModule;
 int (*gStockSetParameters)(audio_hw_device*, const char*);
+int (*gStockSetMode)(audio_hw_device*, audio_mode_t);
 int (*gStockOpenOutputStream)(audio_hw_device*, audio_io_handle_t, audio_devices_t,
                               audio_output_flags_t, audio_config*, audio_stream_out**, const char*);
 
@@ -100,6 +101,16 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
     return gStockSetParameters(dev, params.c_str());
 }
 
+int adevSetMode(audio_hw_device* dev, audio_mode_t mode) {
+    // On regular QCOM devices, these parameters are set by QtiTelephonyService,
+    // which basically listens to vendor.qti.hardware.radio.am callbacks.
+    // Audio param g_call_state 2 corresponds to CALL_ACTIVE and 1 to CALL_INACTIVE respectively,
+    // both of which can be found in {QC_AUDIO_HAL}/hal/voice.h.
+    gStockSetParameters(dev, mode == AUDIO_MODE_IN_CALL ? "g_call_state=2" : "g_call_state=1");
+
+    return gStockSetMode(dev, mode);
+}
+
 int adevOpenOutputStream(audio_hw_device* dev, audio_io_handle_t handle, audio_devices_t devices,
                          audio_output_flags_t flags, audio_config* config,
                          audio_stream_out** stream_out, const char* address) {
@@ -148,8 +159,10 @@ int adevOpen(const hw_module_t* /* module */, const char* name, hw_device_t** de
         std::lock_guard<std::mutex> lock(gHookLock);
         if (adev->set_parameters != adevSetParameters) {
             gStockSetParameters = adev->set_parameters;
+            gStockSetMode = adev->set_mode;
             gStockOpenOutputStream = adev->open_output_stream;
             adev->set_parameters = adevSetParameters;
+            adev->set_mode = adevSetMode;
             adev->open_output_stream = adevOpenOutputStream;
         }
     }
