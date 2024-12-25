@@ -252,6 +252,7 @@ PRODUCT_PACKAGES += \
     android.hardware.usb.gadget-service.qti \
     init.qcom.usb.rc \
     init.qcom.usb.sh \
+    NcmTetheringOverlay \
     usb_compositions.conf
 
 # WiFi
