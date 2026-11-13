@@ -55,9 +55,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.audio.effect@6.0-impl:32 \
     android.hardware.audio.service \
-    android.hardware.audio@6.0-impl.gta4l:32 \
+    android.hardware.audio@6.0-impl:32 \
     android.hardware.bluetooth.audio-impl:32 \
     audio.bluetooth.default \
+    audio.primary.qcom \
     audio.r_submix.default \
     audio.usb.default \
     cplay \
