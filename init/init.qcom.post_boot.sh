@@ -134,6 +134,10 @@ echo 0 > /proc/sys/kernel/sched_boost
 # Turn on sleep modes
 echo 0 > /sys/module/lpm_levels/parameters/sleep_disabled
 
+# Tune VM reclaim for ZRAM on 3GB RAM
+echo 100 > /proc/sys/vm/swappiness
+echo 20 > /proc/sys/vm/watermark_scale_factor
+
 setprop vendor.post_boot.parsed 1
 
 # Let kernel know our image version/variant/crm_version
