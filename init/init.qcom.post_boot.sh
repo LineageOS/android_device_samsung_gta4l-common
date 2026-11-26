@@ -29,7 +29,7 @@
 
 # Core control is temporarily disabled till bring up
 echo 0 > /sys/devices/system/cpu/cpu0/core_ctl/enable
-echo 2 > /sys/devices/system/cpu/cpu4/core_ctl/min_cpus
+echo 4 > /sys/devices/system/cpu/cpu4/core_ctl/min_cpus
 # Core control parameters on big
 echo 40 > /sys/devices/system/cpu/cpu4/core_ctl/busy_down_thres
 echo 60 > /sys/devices/system/cpu/cpu4/core_ctl/busy_up_thres
@@ -37,8 +37,8 @@ echo 100 > /sys/devices/system/cpu/cpu4/core_ctl/offline_delay_ms
 echo 4 > /sys/devices/system/cpu/cpu4/core_ctl/task_thres
 
 # Setting b.L scheduler parameters
-echo 67 > /proc/sys/kernel/sched_downmigrate
-echo 77 > /proc/sys/kernel/sched_upmigrate
+echo 45 > /proc/sys/kernel/sched_downmigrate
+echo 60 > /proc/sys/kernel/sched_upmigrate
 echo 85 > /proc/sys/kernel/sched_group_downmigrate
 echo 100 > /proc/sys/kernel/sched_group_upmigrate
 
@@ -49,18 +49,18 @@ echo 0-3 > /dev/cpuset/system-background/cpus
 
 # configure governor settings for little cluster
 echo "schedutil" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
-echo 0 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us
-echo 0 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us
+echo 500 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/up_rate_limit_us
+echo 20000 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/down_rate_limit_us
 echo 1305600 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_freq
 echo 614400 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
 echo 0 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/rtg_boost_freq
 
 # configure governor settings for big cluster
 echo "schedutil" > /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor
-echo 0 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/up_rate_limit_us
-echo 0 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/down_rate_limit_us
+echo 500 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/up_rate_limit_us
+echo 20000 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/down_rate_limit_us
 echo 1401600 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/hispeed_freq
-echo 1056000 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
+echo 652800 > /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
 echo 0 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/rtg_boost_freq
 
 echo "0:0" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
@@ -68,20 +68,20 @@ echo 80 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
 
 echo 1 > /proc/sys/kernel/sched_walt_rotate_big_tasks
 
-# sched_load_boost as -6 is equivalent to target load as 85. It is per cpu tunable.
-echo -6 >  /sys/devices/system/cpu/cpu0/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu1/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu2/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu3/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu4/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu5/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu6/sched_load_boost
-echo -6 >  /sys/devices/system/cpu/cpu7/sched_load_boost
+# Disable negative sched_load_boost handicap for better responsiveness
+echo 0 >  /sys/devices/system/cpu/cpu0/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu1/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu2/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu3/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu4/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu5/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu6/sched_load_boost
+echo 0 >  /sys/devices/system/cpu/cpu7/sched_load_boost
 echo 85 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load
 echo 85 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/hispeed_load
 
 #+bug707458 zhulinqing.wt,add,20211213,touch boost
-echo "0:1804800 1:1804800 2:1804800 3:1804800 4:2016000 5:2016000 6:2016000 7:2016000" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
+echo "0:1305600 1:1305600 2:1305600 3:1305600 4:1401600 5:1401600 6:1401600 7:1401600" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
 echo 120 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
 echo 1 > /sys/devices/system/cpu/cpu_boost/sched_boost_on_input
 #-bug707458 zhulinqing.wt,add,20211213,touch boost
