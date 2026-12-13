@@ -13,7 +13,6 @@ cc_library_shared {
         "libcutils",
         "libhardware",
         "liblog",
-        "libtinyalsa",
     ],
     header_libs: [
         "libhardware_headers",

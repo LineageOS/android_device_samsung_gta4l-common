@@ -15,16 +15,10 @@
 #include <hardware/audio.h>
 #include <hardware/hardware.h>
 #include <log/log.h>
-#include <tinyalsa/asoundlib.h>
 
 namespace {
 
 constexpr char kStockLibPath[] = "/vendor/lib/hw/audio.primary.bengal.so";
-
-constexpr int kSlotPositions0[] = {0, 1, 0, 1};
-constexpr int kSlotPositions90[] = {1, 1, 0, 0};
-constexpr int kSlotPositions180[] = {1, 0, 1, 0};
-constexpr int kSlotPositions270[] = {0, 0, 1, 1};
 
 std::mutex gHookLock;
 
@@ -33,35 +27,6 @@ int (*gStockSetParameters)(audio_hw_device*, const char*);
 int (*gStockSetMode)(audio_hw_device*, audio_mode_t);
 int (*gStockOpenOutputStream)(audio_hw_device*, audio_io_handle_t, audio_devices_t,
                               audio_output_flags_t, audio_config*, audio_stream_out**, const char*);
-
-void setMixerValueByName(mixer* mixer, const char* name, int value) {
-    const auto ctl = mixer_get_ctl_by_name(mixer, name);
-
-    if (ctl == nullptr) {
-        ALOGE("Failed to find mixer ctl for %s", name);
-        return;
-    }
-
-    if (mixer_ctl_set_value(ctl, 0, value) < 0) {
-        ALOGE("Failed to set ctl value %d for %s", value, name);
-    }
-}
-
-void setSlotPositions(const int* values) {
-    const auto mixer = mixer_open(0);
-
-    if (mixer == nullptr) {
-        ALOGE("Failed to open mixer");
-        return;
-    }
-
-    setMixerValueByName(mixer, "FL ASPRX1 Slot Position", values[0]);
-    setMixerValueByName(mixer, "FR ASPRX1 Slot Position", values[1]);
-    setMixerValueByName(mixer, "RL ASPRX1 Slot Position", values[2]);
-    setMixerValueByName(mixer, "RR ASPRX1 Slot Position", values[3]);
-
-    mixer_close(mixer);
-}
 
 int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
     const auto parms = str_parms_create_str(kvpairs);
@@ -74,17 +39,9 @@ int adevSetParameters(audio_hw_device* dev, const char* kvpairs) {
     char value[32];
 
     if (str_parms_get_str(parms, "rotation", value, sizeof(value)) >= 0) {
-        if (!strcmp(value, "0")) {
-            setSlotPositions(kSlotPositions0);
-        } else if (!strcmp(value, "90")) {
-            setSlotPositions(kSlotPositions90);
-        } else if (!strcmp(value, "180")) {
-            setSlotPositions(kSlotPositions180);
-        } else if (!strcmp(value, "270")) {
-            setSlotPositions(kSlotPositions270);
-        }
-
-        // Rotation is handled entirely here, don't forward it to the stock HAL.
+        // The stock HAL translates screen_rotation to the matching FSM_Stereo_Switch angle.
+        // Don't forward rotation as well, it would additionally swap left and right at 270.
+        str_parms_add_str(parms, "screen_rotation", value);
         str_parms_del(parms, "rotation");
         const auto str = str_parms_to_str(parms);
         params = str;
