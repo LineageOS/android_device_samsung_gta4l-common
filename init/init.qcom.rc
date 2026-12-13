@@ -71,13 +71,6 @@ on init
     symlink /dev/block/platform/soc/4744000.sdhci/by-name/steady  /dev/block/steady
     symlink /dev/block/platform/soc/4744000.sdhci/by-name/persistent  /dev/block/persistent
 
-    # Create cgroup mount point for memory
-    mkdir /sys/fs/cgroup/memory/bg 0750 root system
-    write /sys/fs/cgroup/memory/bg/memory.swappiness 140
-    write /sys/fs/cgroup/memory/bg/memory.move_charge_at_immigrate 1
-    chown root system /sys/fs/cgroup/memory/bg/tasks
-    chmod 0660 /sys/fs/cgroup/memory/bg/tasks
-
     # Charger
     chown system system /sys/class/power_supply/battery/batt_slate_mode
 
