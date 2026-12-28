@@ -8,6 +8,7 @@
 #include <dlfcn.h>
 #include <string.h>
 
+#include <mutex>
 #include <string>
 
 #include <cutils/properties.h>
