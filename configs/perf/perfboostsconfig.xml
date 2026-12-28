@@ -147,7 +147,7 @@
         <!-- Type="1", Vertical Scroll boost -->
         <Config
             Id="0x00001080" Type="1" Enable="true" Target="bengal"
-            Resources="0x41800000, 0x26, 0x40800000, 1056, 0x40800100, 1017, 0x40C00000, 2" />
+            Resources="0x41800000, 0x26, 0x40800000, 1056, 0x40800100, 1017, 0x40C00000, 2, 0x42804000, 2" />
         <Config
             Id="0x00001080" Type="1" Enable="true" Target="scuba"
             Resources="0x41800000, 0x8c, 0x40800000, 1056" />
